@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stagger Board · 实体出货关</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ship.css">
+</head>
+<body>
+<header class="mast">
+  <div>
+    <h1>实体出货关</h1>
+    <p>8×8 环面 · 唯一出口 (0,0) · 实体号 y×8+x+1 随原轮转 · 取货不另过钟</p>
+  </div>
+  <nav aria-label="工作区">
+    <a href="index.html">原盘 Stagger Board</a>
+    <a href="receive.html">独立实体接台</a>
+  </nav>
+</header>
+<main class="ship-main">
+  <section class="ship-card" id="intake" aria-labelledby="intake-label">
+    <header class="heading"><h2 id="intake-label">① 来料接入：普通首 D 原档</h2><output id="source-status">尚未接入</output></header>
+    <p class="flow-hint">在 <a href="index.html">原盘首页</a> 选 <b>Shift · 五拍班</b> →「新领原班」→ 真实打一拍 <b>D</b> →「下载班档」。本关只接这份恰好完成首 D 的原档，在独立副本继续，不改原班；两拍旧档、缺拍、改格或另一原号一律拒绝。</p>
+    <div class="tools">
+      <label class="upload">接入普通首 D 班档 <input id="source-open" type="file" accept="application/json,.json"></label>
+      <label class="upload">打开出货关档冷恢复 <input id="level-open" type="file" accept="application/json,.json"></label>
+      <button id="level-save" disabled>下载本关关档</button>
+    </div>
+    <p id="ship-message" class="ship-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="ship-card" id="limit-box" aria-labelledby="limit-label">
+    <header class="heading"><h2 id="limit-label">② 本关限界（未结算可按真实前缀改）</h2><output id="limit-status"></output></header>
+    <div class="tools">
+      <label>总拍上限（含来料首 D，1–8）<input id="lim-beats" type="number" min="1" max="8" step="1" value="8"></label>
+      <label>T 总费上限（0–4）<input id="lim-fee" type="number" min="0" max="4" step="1" value="4"></label>
+      <label>最低真实交付（1–21）<input id="lim-need" type="number" min="1" max="21" step="1" value="1"></label>
+      <button class="primary" id="lim-apply" disabled>应用关限</button>
+    </div>
+    <p class="flow-hint">新上限低于已发生的实拍拍数或实费会被原子拒绝；改限不抹实拍、实费与已交实物。</p>
+  </section>
+
+  <section class="ship-card" id="play" aria-labelledby="play-label">
+    <header class="heading"><h2 id="play-label">③ 真实棋盘与逐拍动作</h2><output id="clock-status">等待来料</output></header>
+    <div class="tools action-row">
+      <button class="primary" id="do-d" disabled>实打一拍 D</button>
+      <button class="primary" id="do-t" disabled>实打一拍 T</button>
+      <button class="take-btn" id="take-btn" disabled>取走口上粒并立即交付</button>
+    </div>
+    <div class="tools action-row">
+      <label>自动取舍偏好
+        <select id="pref" disabled>
+          <option value="early">默认 · 首件更早（先真正交到一枚）</option>
+          <option value="max">备选 · 总交更多（最终多拿一枚）</option>
+        </select>
+      </label>
+      <button id="plan-step" disabled>按方案实走下一步</button>
+      <button id="plan-run" disabled>一键走完本方案</button>
+      <button class="settle-btn" id="settle" disabled>明确实际结算</button>
+      <button class="package-btn" id="package-save" disabled>下载赢局送件包</button>
+    </div>
+    <div id="plan-card" class="plan-card"><p class="flow-hint">接入原档后，引擎从当前真实现场有限搜索全部合规续局，声明默认取舍并可立即实走下一步；手动 D/T/取货始终可用，偏离后按真实现场重排，不重置新盘。</p></div>
+    <div class="ship-plates">
+      <figure class="board-fig">
+        <canvas id="ship-grid" width="520" height="520" aria-label="带号剩余实体、实际出口与当前分块相位"></canvas>
+        <figcaption id="grid-caption">棋盘待接入。</figcaption>
+      </figure>
+      <div class="side-panel">
+        <div class="outlet-box" id="outlet-box"><span class="outlet-tag">唯一出口 (0,0)</span><strong id="outlet-status">空</strong></div>
+        <div class="delivered-box">
+          <h3>已交实物（原号 · 首次交付拍）</h3>
+          <ol id="delivered-list" class="delivered-list"><li class="empty-li">尚无实交</li></ol>
+        </div>
+        <div class="verdict-box" id="verdict-box" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ship-card" id="review" aria-labelledby="review-label">
+    <header class="heading"><h2 id="review-label">④ 真实事件回看（盘面与已交随事件复原）</h2><button id="review-live">回到当前实盘</button></header>
+    <div id="timeline" class="timeline"></div>
+    <div class="review-wrap">
+      <figure class="board-fig">
+        <canvas id="review-grid" width="440" height="440" aria-label="所选真实事件当时盘面"></canvas>
+        <figcaption id="review-caption">选择上方任一真实转拍 / 取货 / 结算事件。</figcaption>
+      </figure>
+      <div class="review-delivered">
+        <h3>该时点已交实物</h3>
+        <ol id="review-delivered" class="delivered-list"><li class="empty-li">—</li></ol>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/ship-app.mjs"></script>
+</body>
+</html>

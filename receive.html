@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stagger Board · 独立实体接台</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ship.css">
+</head>
+<body>
+<header class="mast">
+  <div>
+    <h1>实体接台</h1>
+    <p>独立下游 · 本台自有源盘逐项转动 · 口上实物逐枚确认入托 · 全齐原表一致才签收</p>
+  </div>
+  <nav aria-label="工作区">
+    <a href="index.html">原盘</a>
+    <a href="ship.html">实体出货关</a>
+  </nav>
+</header>
+<main class="recv-layout">
+  <section class="recv-card" aria-labelledby="install-label">
+    <header class="heading"><h2 id="install-label">① 装台：普通首 D 原档 + 送件包</h2><output id="recv-source-status">源盘未装</output></header>
+    <div class="tools">
+      <label class="upload">另装普通首 D 原档 <input id="recv-source" type="file" accept="application/json,.json"></label>
+      <label class="upload">打开接台档冷恢复 <input id="recv-archive" type="file" accept="application/json,.json"></label>
+    </div>
+    <div class="tools">
+      <label class="upload">装入赢局送件包 <input id="recv-package" type="file" accept="application/json,.json"></label>
+      <button id="recv-save" disabled>下载接台档</button>
+    </div>
+    <p class="flow-hint">接台不借发件页面内存：先在本页装入同一份普通首 D 班档（核同源原号与原格），再装发件页下载的送件包。装入只算待验，不按发件终盘或总交数签收。</p>
+    <p id="recv-msg" class="recv-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="recv-card" aria-labelledby="bench-label">
+    <header class="heading"><h2 id="bench-label">② 本台实盘与逐件接收</h2><output id="recv-clock">等待装台</output></header>
+    <figure style="margin:0">
+      <canvas id="recv-grid" class="recv-board-canvas" width="460" height="460" aria-label="接台自有源盘的带号实体与出口"></canvas>
+      <figcaption id="recv-caption" style="font-size:13px;margin-top:6px;color:#4c5a57">本台盘面将从所装首 D 原档独立复演。</figcaption>
+    </figure>
+
+    <div id="gate-panel" class="gate-panel">
+      <h3>接收门</h3>
+      <p class="flow-hint" style="margin:0">装好源档与送件包后，先逐项推进真实转拍；到取件点须现场输入本次送入的实体号，只有本台口上确有该枚、与该项原取号相符且此前未收，才移出本台盘面进入接收托盘。</p>
+    </div>
+
+    <h3 style="font-size:15px;margin:14px 0 4px">接收托盘（依原序）</h3>
+    <ul id="tray-list" class="tray-list"><li class="empty-li">托盘为空</li></ul>
+
+    <h3 style="font-size:15px;margin:14px 0 4px">逐枚出货原表</h3>
+    <div class="scroll"><table class="manifest-table">
+      <thead><tr><th>序</th><th>原取号</th><th>原交付拍</th><th>本台状态</th></tr></thead>
+      <tbody id="manifest-body"><tr><td colspan="4">尚未装入送件包</td></tr></tbody>
+    </table></div>
+
+    <div class="tools" style="margin-top:14px">
+      <button class="primary" id="sign-btn" disabled>真实全齐 · 签收</button>
+      <span id="sign-badge" class="sign-badge" hidden>已签收</span>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/receive-app.mjs"></script>
+</body>
+</html>
